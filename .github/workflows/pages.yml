@@ -1,0 +1,32 @@
+name: Deploy demo
+
+# Builds the static demo (no backend, offline model + bring-your-own-key)
+# and publishes it to the gh-pages branch, which GitHub Pages serves at
+# https://aranya2801.github.io/AI-Chat-Bot/
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build:demo
+      - run: cp dist-demo/index.html dist-demo/404.html && touch dist-demo/.nojekyll
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist-demo
+          user_name: ARANYA GHOSH
+          user_email: aranyaghoshriku2801@gmail.com

@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  // the GitHub Pages demo is served from /AI-Chat-Bot/ (see npm run build:demo)
+  base: process.env.BASE_PATH || "/",
   server: {
     port: 3000,
     // the api server runs separately in dev (npm run dev starts both)

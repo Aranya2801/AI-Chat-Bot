@@ -3,17 +3,21 @@ import { streamChat, embed, embedMany } from "../api/chatApi";
 import { chatReducer, initialState, newId, DEFAULT_SETTINGS } from "./chatReducer";
 import { loadState, saveState } from "../lib/storage";
 import { chunkText, hybridRetrieve, buildContextPrompt } from "../lib/rag";
+import { IS_DEMO, OFFLINE_MODEL } from "../api/demo";
 
 const ChatContext = createContext(null);
 
+// the static demo starts on the offline model so the first message works without a key
+const START_SETTINGS = IS_DEMO ? { ...DEFAULT_SETTINGS, model: OFFLINE_MODEL } : DEFAULT_SETTINGS;
+
 function hydrate() {
   const saved = loadState();
-  if (!saved) return initialState;
+  if (!saved) return { ...initialState, settings: START_SETTINGS };
   return {
     ...initialState,
     conversations: saved.conversations ?? [],
     activeId: saved.activeId ?? null,
-    settings: { ...DEFAULT_SETTINGS, ...saved.settings },
+    settings: { ...START_SETTINGS, ...saved.settings },
   };
 }
 

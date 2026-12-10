@@ -4,6 +4,8 @@ A streaming chat interface for LLMs that can also answer questions from your own
 
 It works with OpenAI or any OpenAI-compatible API (Groq, Together, OpenRouter, a local Ollama). Document retrieval is hybrid: dense embeddings plus BM25, merged with reciprocal rank fusion. The repo includes a small benchmark that compares the retrieval methods.
 
+Live demo: [aranya2801.github.io/AI-Chat-Bot](https://aranya2801.github.io/AI-Chat-Bot/)
+
 ![Chat](docs/chat.png)
 
 ## Features
@@ -19,6 +21,20 @@ It works with OpenAI or any OpenAI-compatible API (Groq, Together, OpenRouter, a
 - The API key stays on the server. The browser only ever talks to `/api/*`
 
 ![Document Q&A with sources](docs/documents.png)
+
+## Live demo
+
+The demo at [aranya2801.github.io/AI-Chat-Bot](https://aranya2801.github.io/AI-Chat-Bot/) is a static build on GitHub Pages, so it has no server and no API key of mine. It starts on a model called `demo-offline`, which runs in the browser and needs no key:
+
+1. Click Samples in the Documents panel. This loads the three fictional documents from `eval/corpus/`.
+2. Ask something like "How many vacation days can roll over into next year?" or "What does error E-317 mean?"
+3. Expand the sources under the reply to see which chunks BM25 retrieved.
+
+`demo-offline` is not a language model. It picks the sentences from the retrieved chunks that share the rarest terms with the question and returns them with their citations. It is there so the retrieval part can be tried by anyone who opens the link.
+
+For real chat, open Settings and paste an OpenAI-compatible base URL and key. In the demo build the browser then calls the provider directly, and the key is kept in that browser's localStorage. The normal build still keeps the key on the server.
+
+`npm run build:demo` produces this build in `dist-demo/`, and `.github/workflows/pages.yml` publishes it on every push to `main`.
 
 ## Running it
 
@@ -124,9 +140,10 @@ The benchmark sends three fixed prompts per run at temperature 0, after one warm
 npm test
 ```
 
-31 tests. They cover:
+33 tests. They cover:
 - the SSE parser, including a stream fed one character at a time
 - chunking, BM25, RRF and the fallback paths
+- the offline demo model's sentence picking
 - the reducer, with regression tests for the v1 bugs listed below
 - an integration test that starts a fake OpenAI server and checks the proxy: streaming, key handling, parameter clamping and error passthrough
 

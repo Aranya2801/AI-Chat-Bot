@@ -1,11 +1,18 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useChat } from "../context/ChatContext";
 import { DEFAULT_SETTINGS } from "../context/chatReducer";
 import { clearState } from "../lib/storage";
+import { IS_DEMO, OFFLINE_MODEL, loadByok, saveByok } from "../api/demo";
 
 // v1 had temperature / max tokens / system prompt in state but no way to change them.
 export default function SettingsModal({ open, onClose }) {
   const { settings, updateSettings, dispatch } = useChat();
+  const [byok, setByok] = useState(loadByok);
+  const editByok = (patch) => {
+    const next = { ...byok, ...patch };
+    setByok(next);
+    saveByok(next);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -29,6 +36,25 @@ export default function SettingsModal({ open, onClose }) {
           <h2>Settings</h2>
           <button className="icon-btn" onClick={onClose} aria-label="Close">×</button>
         </div>
+
+        {IS_DEMO && (
+          <>
+            <h3>Provider (live demo)</h3>
+            <p className="field-note">
+              This page has no backend, so requests go straight from your browser to the provider.
+              The key is saved in this browser only. Leave it empty to keep using <code>{OFFLINE_MODEL}</code>.
+            </p>
+            <label className="field">
+              <span>Base URL (OpenAI, Groq, OpenRouter, Ollama…)</span>
+              <input value={byok.baseUrl} onChange={(e) => editByok({ baseUrl: e.target.value })} spellCheck={false} />
+            </label>
+            <label className="field">
+              <span>API key</span>
+              <input type="password" value={byok.apiKey} placeholder="sk-…" autoComplete="off"
+                onChange={(e) => editByok({ apiKey: e.target.value })} />
+            </label>
+          </>
+        )}
 
         <label className="field">
           <span>Model (any id your provider accepts)</span>
@@ -76,7 +102,7 @@ export default function SettingsModal({ open, onClose }) {
         </div>
 
         <div className="modal-foot">
-          <button className="btn btn--ghost" onClick={() => updateSettings(DEFAULT_SETTINGS)}>Reset to defaults</button>
+          <button className="btn btn--ghost" onClick={() => updateSettings(IS_DEMO ? { ...DEFAULT_SETTINGS, model: OFFLINE_MODEL } : DEFAULT_SETTINGS)}>Reset to defaults</button>
           <button className="btn btn--danger" onClick={wipe}>Delete all chats</button>
         </div>
       </div>
