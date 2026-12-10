@@ -1,5 +1,9 @@
 # AI Chat Bot
 
+[![Live demo](https://img.shields.io/badge/demo-live-6366f1)](https://aranya2801.github.io/AI-Chat-Bot/)
+[![CI](https://github.com/Aranya2801/AI-Chat-Bot/actions/workflows/ci.yml/badge.svg)](https://github.com/Aranya2801/AI-Chat-Bot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 A streaming chat interface for LLMs that can also answer questions from your own documents, with citations.
 
 It works with OpenAI or any OpenAI-compatible API (Groq, Together, OpenRouter, a local Ollama). Document retrieval is hybrid: dense embeddings plus BM25, merged with reciprocal rank fusion. The repo includes a small benchmark that compares the retrieval methods.
@@ -24,13 +28,11 @@ Live demo: [aranya2801.github.io/AI-Chat-Bot](https://aranya2801.github.io/AI-Ch
 
 ## Live demo
 
-The demo at [aranya2801.github.io/AI-Chat-Bot](https://aranya2801.github.io/AI-Chat-Bot/) is a static build on GitHub Pages, so it has no server and no API key of mine. It starts on a model called `demo-offline`, which runs in the browser and needs no key:
+The demo at [aranya2801.github.io/AI-Chat-Bot](https://aranya2801.github.io/AI-Chat-Bot/) is a static build on GitHub Pages, so it has no server and no API key of mine. It opens with the three fictional documents from `eval/corpus/` already loaded and a model called `demo-offline`, which runs in the browser and needs no key. Click one of the suggested questions, or ask your own, such as "What does error E-317 mean?", then expand the sources under the reply to see which chunks BM25 retrieved. You can also add your own text files.
 
-1. Click Samples in the Documents panel. This loads the three fictional documents from `eval/corpus/`.
-2. Ask something like "How many vacation days can roll over into next year?" or "What does error E-317 mean?"
-3. Expand the sources under the reply to see which chunks BM25 retrieved.
+![Live demo answering from the sample documents](docs/demo.png)
 
-`demo-offline` is not a language model. It picks the sentences from the retrieved chunks that share the rarest terms with the question and returns them with their citations. It is there so the retrieval part can be tried by anyone who opens the link.
+`demo-offline` is not a language model. It picks the sentences from the retrieved chunks that share the rarest terms with the question and returns them with their citations. The general questions on the start screen have fixed answers. It is there so the retrieval part can be tried by anyone who opens the link.
 
 For real chat, open Settings and paste an OpenAI-compatible base URL and key. In the demo build the browser then calls the provider directly, and the key is kept in that browser's localStorage. The normal build still keeps the key on the server.
 
@@ -140,7 +142,7 @@ The benchmark sends three fixed prompts per run at temperature 0, after one warm
 npm test
 ```
 
-33 tests. They cover:
+34 tests. They cover:
 - the SSE parser, including a stream fed one character at a time
 - chunking, BM25, RRF and the fallback paths
 - the offline demo model's sentence picking

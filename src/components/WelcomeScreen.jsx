@@ -31,8 +31,9 @@ export default function WelcomeScreen() {
       </p>
       {IS_DEMO && (
         <p className="demo-note">
-          Live demo with no backend. <code>{OFFLINE_MODEL}</code> needs no key: load the sample documents
-          from the sidebar and ask about them. For full chat, add your own API key in Settings.
+          Live demo with no backend. Three sample documents are loaded (see the sidebar), and{" "}
+          <code>{OFFLINE_MODEL}</code> answers questions about them with no key. For full chat, add your own
+          API key in Settings.
         </p>
       )}
       <div className="prompt-grid">

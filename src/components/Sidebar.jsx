@@ -3,16 +3,7 @@ import { useChat } from "../context/ChatContext";
 import { conversationToMarkdown, download, slug } from "../lib/exportChat";
 import Icon from "./Icon";
 import { IS_DEMO } from "../api/demo";
-import handbook from "../../eval/corpus/handbook.md?raw";
-import kestrel from "../../eval/corpus/kestrel_manual.md?raw";
-import ledgerly from "../../eval/corpus/ledgerly_api.md?raw";
-
-// the same fictional documents the retrieval eval uses
-const SAMPLES = [
-  ["handbook.md", handbook],
-  ["kestrel_manual.md", kestrel],
-  ["ledgerly_api.md", ledgerly],
-];
+import { sampleFiles } from "../lib/samples";
 
 const ACCEPT = ".txt,.md,.markdown,.csv,.json,.py,.js,.ts,.java,.c,.cpp,.html,.css,.tex";
 
@@ -119,7 +110,7 @@ export default function Sidebar({ isOpen, onClose }) {
             <button
               className="mini-btn mini-btn--label"
               title="Load the three sample documents from eval/corpus"
-              onClick={() => addDocuments(SAMPLES.filter(([n]) => !documents.some((d) => d.name === n)).map(([n, t]) => new File([t], n, { type: "text/markdown" })))}
+              onClick={() => addDocuments(sampleFiles(documents.map((d) => d.name)))}
             >
               Samples
             </button>

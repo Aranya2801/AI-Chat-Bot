@@ -56,7 +56,7 @@ A common split: use RAG for knowledge that changes, and fine-tune only when you 
 
 const HELP = `This is the offline demo model, so it can't hold an open conversation. Two things work without any setup:
 
-1. **Document Q&A.** Click **Samples** in the Documents panel (bottom left) to load three short documents, then ask something like *"How many vacation days can roll over?"* or *"What does error E-317 mean?"*. The answer cites the excerpts it used, and you can expand them under the reply.
+1. **Document Q&A.** Three short sample documents are loaded in the Documents panel (bottom left). With them on, ask something like *"How many vacation days can roll over?"* or *"What does error E-317 mean?"*. The answer cites the excerpts it used, and you can expand them under the reply.
 2. **The suggested prompts** on the start screen.
 
 For normal chat, open **Settings** and paste an OpenAI-compatible base URL and API key (OpenAI, Groq, OpenRouter, or a local Ollama). The key stays in this browser.`;
@@ -81,6 +81,11 @@ function parseExcerpts(context) {
 export function offlineReply(messages) {
   const question = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
   const context = messages.find((m) => m.role === "system" && m.content.includes('(from "'));
+
+  // general questions with a canned answer win over loosely matching excerpts,
+  // otherwise "precision and recall ... example" pulls sentences that only share "example"
+  const canned = CANNED.find((c) => c.match.test(question));
+  if (canned) return canned.text;
 
   if (context) {
     const qTerms = new Set(tokenize(question));
@@ -117,8 +122,7 @@ export function offlineReply(messages) {
     return "From your documents:\n\n" + picked.map((p) => `- ${p.s} [${p.n}]`).join("\n") + NOTE;
   }
 
-  const canned = CANNED.find((c) => c.match.test(question));
-  return canned ? canned.text : HELP;
+  return HELP;
 }
 
 /**

@@ -4,6 +4,7 @@ import { chatReducer, initialState, newId, DEFAULT_SETTINGS } from "./chatReduce
 import { loadState, saveState } from "../lib/storage";
 import { chunkText, hybridRetrieve, buildContextPrompt } from "../lib/rag";
 import { IS_DEMO, OFFLINE_MODEL } from "../api/demo";
+import { sampleFiles } from "../lib/samples";
 
 const ChatContext = createContext(null);
 
@@ -199,6 +200,16 @@ export function ChatProvider({ children }) {
       }
     }
   }, []);
+
+  // the demo opens with the sample documents already loaded, so the first
+  // suggested question works. The ref stops StrictMode's double effect from
+  // loading them twice.
+  const samplesLoaded = useRef(false);
+  useEffect(() => {
+    if (!IS_DEMO || samplesLoaded.current) return;
+    samplesLoaded.current = true;
+    addDocuments(sampleFiles());
+  }, [addDocuments]);
 
   const removeDocument = useCallback((id) => setDocuments((d) => d.filter((doc) => doc.id !== id)), []);
 

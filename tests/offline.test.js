@@ -18,6 +18,18 @@ describe("offline demo model", () => {
   });
 
   it("falls back to help text without documents", () => {
-    expect(offlineReply([{ role: "user", content: "hello" }])).toContain("Samples");
+    expect(offlineReply([{ role: "user", content: "hello" }])).toContain("Document Q&A");
+  });
+});
+
+describe("offline demo model with documents loaded", () => {
+  it("still uses the canned answer for a general question", () => {
+    const context = buildContextPrompt([{ docName: "a.md", text: "LDG-422 means a field failed validation, for example an amount below the minimum." }]);
+    const reply = offlineReply([
+      { role: "system", content: context },
+      { role: "user", content: "Explain the difference between precision and recall with an example" },
+    ]);
+    expect(reply).toContain("Precision");
+    expect(reply).not.toContain("LDG-422");
   });
 });
